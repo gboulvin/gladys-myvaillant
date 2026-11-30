@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00835a"/>
+      <stop offset="1" stop-color="#005f46"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffb000"/>
+      <stop offset="1" stop-color="#ff5a1f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <circle cx="650" cy="110" r="170" fill="#ffffff" fill-opacity="0.06"/>
+  <circle cx="120" cy="470" r="140" fill="#ffffff" fill-opacity="0.06"/>
+  <!-- boiler body -->
+  <rect x="90" y="110" width="200" height="290" rx="26" fill="#ffffff"/>
+  <rect x="115" y="140" width="150" height="70" rx="10" fill="#e6f2ed"/>
+  <text x="190" y="190" font-family="Helvetica, Arial, sans-serif" font-size="44" font-weight="700" fill="#00835a" text-anchor="middle">21°</text>
+  <circle cx="190" cy="290" r="38" fill="#e6f2ed" stroke="#00835a" stroke-width="6"/>
+  <path d="M190 262 L190 292" stroke="#00835a" stroke-width="6" stroke-linecap="round"/>
+  <!-- flame -->
+  <path d="M190 330 C158 352 160 384 190 392 C220 384 222 352 190 330 Z" fill="url(#flame)" transform="translate(0,-4)"/>
+  <!-- pipes -->
+  <rect x="130" y="400" width="14" height="40" fill="#ffffff"/>
+  <rect x="236" y="400" width="14" height="40" fill="#ffffff"/>
+  <!-- name -->
+  <text x="340" y="262" font-family="Helvetica, Arial, sans-serif" font-size="66" font-weight="700" fill="#ffffff">myVAILLANT</text>
+  <text x="344" y="322" font-family="Helvetica, Arial, sans-serif" font-size="34" fill="#d6efe5">Boilers &amp; heat pumps</text>
+  <rect x="344" y="346" width="120" height="8" rx="4" fill="#ffb000"/>
+</svg>
