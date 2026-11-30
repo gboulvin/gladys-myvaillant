@@ -13,5 +13,14 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the myVAILLANT integration, created from the Gladys JavaScript template.
+- Cloud connection to the myVAILLANT service (login, token refresh, brand and country choice) and the "Test the connection" action.
+- Devices: system (outdoor temperature, water pressure), heating zones (room temperature, heating activity, settable target) and hot water (temperature, settable target).
+- Scene triggers "Heating started or stopped" and "Low water pressure"; scene actions "Set a target temperature" and "Refresh the data".
+- Dashboard widget "Heating overview".
+- Descriptions and texts in English, French, German and Spanish.
+
+### Removed
+
+- The demonstration devices, weather provider and example scenes of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-myvaillant/commits/main

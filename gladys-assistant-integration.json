@@ -3,79 +3,289 @@
   "type": "device",
   "name": "myVAILLANT",
   "description": {
-    "en": "Chaudières et PAC Vaillant via le cloud (ebusd existe en local mais demande du matériel)",
-    "fr": "Intégration myVAILLANT pour Gladys Assistant.",
-    "de": "myVAILLANT-Integration für Gladys Assistant.",
-    "es": "Integración de myVAILLANT para Gladys Assistant."
+    "en": "Control Vaillant boilers and heat pumps through the myVAILLANT cloud",
+    "fr": "Pilotez chaudières et pompes à chaleur Vaillant via le cloud myVAILLANT",
+    "de": "Vaillant Heizungen und Wärmepumpen über die myVAILLANT-Cloud steuern",
+    "es": "Controle calderas y bombas de calor Vaillant con la nube myVAILLANT"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-myvaillant:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-myvaillant/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sign in with the account of the myVAILLANT app. Two-factor login is not supported.",
+        "fr": "Connectez-vous avec le compte de l'application myVAILLANT. La double authentification n'est pas prise en charge.",
+        "de": "Melden Sie sich mit dem Konto der myVAILLANT-App an. Zwei-Faktor-Anmeldung wird nicht unterstützt.",
+        "es": "Inicie sesión con la cuenta de la aplicación myVAILLANT. No se admite la verificación en dos pasos."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/signalkraft/myPyllant",
+          "label": {
+            "en": "myPyllant, the library this integration follows",
+            "fr": "myPyllant, la bibliothèque dont s'inspire l'intégration",
+            "de": "myPyllant, die Bibliothek, der die Integration folgt",
+            "es": "myPyllant, la biblioteca en que se basa la integración"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "Username",
+        "fr": "Identifiant",
+        "de": "Benutzername",
+        "es": "Usuario"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "E-mail address of your myVAILLANT account.",
+        "fr": "Adresse e-mail de votre compte myVAILLANT.",
+        "de": "E-Mail-Adresse Ihres myVAILLANT-Kontos.",
+        "es": "Correo electrónico de su cuenta myVAILLANT."
+      },
+      "placeholder": {
+        "en": "name@example.com",
+        "fr": "nom@exemple.fr",
+        "de": "name@beispiel.de",
+        "es": "nombre@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "required": true
     },
     {
-      "key": "unit",
+      "key": "brand",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "Brand",
+        "fr": "Marque",
+        "de": "Marke",
+        "es": "Marca"
+      },
       "required": false,
-      "default": "celsius",
+      "default": "vaillant",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "vaillant",
+          "label": {
+            "en": "Vaillant",
+            "fr": "Vaillant",
+            "de": "Vaillant",
+            "es": "Vaillant"
+          }
+        },
+        {
+          "value": "sdbg",
+          "label": {
+            "en": "Saunier Duval",
+            "fr": "Saunier Duval",
+            "de": "Saunier Duval",
+            "es": "Saunier Duval"
+          }
+        },
+        {
+          "value": "bulex",
+          "label": {
+            "en": "Bulex",
+            "fr": "Bulex",
+            "de": "Bulex",
+            "es": "Bulex"
+          }
+        },
+        {
+          "value": "glow-worm",
+          "label": {
+            "en": "Glow-worm",
+            "fr": "Glow-worm",
+            "de": "Glow-worm",
+            "es": "Glow-worm"
+          }
+        },
+        {
+          "value": "demirdokum",
+          "label": {
+            "en": "DemirDöküm",
+            "fr": "DemirDöküm",
+            "de": "DemirDöküm",
+            "es": "DemirDöküm"
+          }
+        }
+      ]
+    },
+    {
+      "key": "country",
+      "type": "select",
+      "label": {
+        "en": "Country",
+        "fr": "Pays",
+        "de": "Land",
+        "es": "País"
+      },
+      "description": {
+        "en": "Country of your myVAILLANT account (ignored for Bulex, Glow-worm and DemirDöküm).",
+        "fr": "Pays de votre compte myVAILLANT (ignoré pour Bulex, Glow-worm et DemirDöküm).",
+        "de": "Land Ihres myVAILLANT-Kontos (bei Bulex, Glow-worm und DemirDöküm ignoriert).",
+        "es": "País de su cuenta myVAILLANT (se ignora con Bulex, Glow-worm y DemirDöküm)."
+      },
+      "required": false,
+      "default": "france",
+      "options": [
+        {
+          "value": "france",
+          "label": {
+            "en": "France",
+            "fr": "France",
+            "de": "Frankreich",
+            "es": "Francia"
+          }
+        },
+        {
+          "value": "germany",
+          "label": {
+            "en": "Germany",
+            "fr": "Allemagne",
+            "de": "Deutschland",
+            "es": "Alemania"
+          }
+        },
+        {
+          "value": "belgium",
+          "label": {
+            "en": "Belgium",
+            "fr": "Belgique",
+            "de": "Belgien",
+            "es": "Bélgica"
+          }
+        },
+        {
+          "value": "luxembourg",
+          "label": {
+            "en": "Luxembourg",
+            "fr": "Luxembourg",
+            "de": "Luxemburg",
+            "es": "Luxemburgo"
+          }
+        },
+        {
+          "value": "switzerland",
+          "label": {
+            "en": "Switzerland",
+            "fr": "Suisse",
+            "de": "Schweiz",
+            "es": "Suiza"
+          }
+        },
+        {
+          "value": "austria",
+          "label": {
+            "en": "Austria",
+            "fr": "Autriche",
+            "de": "Österreich",
+            "es": "Austria"
+          }
+        },
+        {
+          "value": "italy",
+          "label": {
+            "en": "Italy",
+            "fr": "Italie",
+            "de": "Italien",
+            "es": "Italia"
+          }
+        },
+        {
+          "value": "spain",
+          "label": {
+            "en": "Spain",
+            "fr": "Espagne",
+            "de": "Spanien",
+            "es": "España"
+          }
+        },
+        {
+          "value": "portugal",
+          "label": {
+            "en": "Portugal",
+            "fr": "Portugal",
+            "de": "Portugal",
+            "es": "Portugal"
+          }
+        },
+        {
+          "value": "netherlands",
+          "label": {
+            "en": "Netherlands",
+            "fr": "Pays-Bas",
+            "de": "Niederlande",
+            "es": "Países Bajos"
+          }
+        },
+        {
+          "value": "unitedkingdom",
+          "label": {
+            "en": "United Kingdom",
+            "fr": "Royaume-Uni",
+            "de": "Vereinigtes Königreich",
+            "es": "Reino Unido"
+          }
+        },
+        {
+          "value": "ireland",
+          "label": {
+            "en": "Ireland",
+            "fr": "Irlande",
+            "de": "Irland",
+            "es": "Irlanda"
+          }
+        },
+        {
+          "value": "poland",
+          "label": {
+            "en": "Poland",
+            "fr": "Pologne",
+            "de": "Polen",
+            "es": "Polonia"
+          }
+        }
       ]
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the cloud is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du cloud, en secondes (une minute minimum).",
+        "de": "Wie oft die Cloud gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la nube, en segundos (mínimo un minuto)."
       },
       "required": false,
       "default": 300,
@@ -85,95 +295,250 @@
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "heating_changed",
+      "label": {
+        "en": "Heating started or stopped",
+        "fr": "Chauffage démarré ou arrêté",
+        "de": "Heizung gestartet oder gestoppt",
+        "es": "Calefacción iniciada o detenida"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A heating zone starts or stops heating.",
+        "fr": "Une zone de chauffage commence ou cesse de chauffer.",
+        "de": "Eine Heizzone beginnt oder beendet das Heizen.",
+        "es": "Una zona de calefacción empieza o deja de calentar."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Zustand",
+            "es": "Estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "on",
+              "label": {
+                "en": "Heating",
+                "fr": "Chauffe",
+                "de": "Heizt",
+                "es": "Calentando"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Idle",
+                "fr": "Au repos",
+                "de": "Bereit",
+                "es": "En reposo"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "zone",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Zone name",
+            "fr": "Nom de la zone",
+            "de": "Name der Zone",
+            "es": "Nombre de la zona"
+          }
+        },
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "State (on or off)",
+            "fr": "État (on ou off)",
+            "de": "Zustand (on oder off)",
+            "es": "Estado (on u off)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "low_water_pressure",
+      "label": {
+        "en": "Low water pressure",
+        "fr": "Pression d'eau basse",
+        "de": "Niedriger Wasserdruck",
+        "es": "Presión de agua baja"
+      },
+      "description": {
+        "en": "The heating circuit pressure drops below 1 bar.",
+        "fr": "La pression du circuit de chauffage passe sous 1 bar.",
+        "de": "Der Druck im Heizkreis fällt unter 1 bar.",
+        "es": "La presión del circuito de calefacción baja de 1 bar."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "system",
+          "type": "string",
+          "label": {
+            "en": "System name",
+            "fr": "Nom du système",
+            "de": "Name des Systems",
+            "es": "Nombre del sistema"
+          }
+        },
+        {
+          "key": "pressure",
+          "type": "number",
+          "label": {
+            "en": "Pressure (bar)",
+            "fr": "Pression (bar)",
+            "de": "Druck (bar)",
+            "es": "Presión (bar)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "set_target_temperature",
+      "label": {
+        "en": "Set a target temperature",
+        "fr": "Régler une température cible",
+        "de": "Zieltemperatur einstellen",
+        "es": "Ajustar una temperatura objetivo"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Set the target of a heating zone or of the hot water.",
+        "fr": "Règle la consigne d'une zone de chauffage ou de l'eau chaude.",
+        "de": "Stellt das Ziel einer Heizzone oder des Warmwassers ein.",
+        "es": "Ajusta el objetivo de una zona de calefacción o del agua caliente."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Zone or hot water",
+            "fr": "Zone ou eau chaude",
+            "de": "Zone oder Warmwasser",
+            "es": "Zona o agua caliente"
+          },
           "required": true
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          },
+          "required": true,
+          "min": 5,
+          "max": 70
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "applied",
+          "type": "number",
+          "label": {
+            "en": "Applied temperature",
+            "fr": "Température appliquée",
+            "de": "Angewendete Temperatur",
+            "es": "Temperatura aplicada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_data",
+      "label": {
+        "en": "Refresh the data",
+        "fr": "Actualiser les données",
+        "de": "Daten aktualisieren",
+        "es": "Actualizar los datos"
+      },
+      "description": {
+        "en": "Read the myVAILLANT cloud right now.",
+        "fr": "Lit le cloud myVAILLANT immédiatement.",
+        "de": "Liest die myVAILLANT-Cloud sofort.",
+        "es": "Lee la nube myVAILLANT ahora mismo."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "systems",
+          "type": "number",
+          "label": {
+            "en": "Systems found",
+            "fr": "Systèmes trouvés",
+            "de": "Gefundene Systeme",
+            "es": "Sistemas encontrados"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "heating_overview",
+      "label": {
+        "en": "Heating overview",
+        "fr": "Vue d'ensemble du chauffage",
+        "de": "Heizungsübersicht",
+        "es": "Resumen de calefacción"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Outdoor, zone and hot water temperatures, and what is heating.",
+        "fr": "Températures extérieure, des zones et de l'eau chaude, et ce qui chauffe.",
+        "de": "Außen-, Zonen- und Warmwassertemperaturen und was gerade heizt.",
+        "es": "Temperaturas exterior, de zonas y agua caliente, y qué está calentando."
+      },
+      "icon": "thermometer",
+      "action_timeout_seconds": 60
     }
   ]
 }
