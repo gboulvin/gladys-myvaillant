@@ -19,6 +19,9 @@ const REDIRECT_URI = 'enduservaillant.page.link://login';
 const SUBSCRIPTION_KEY = '1e0a2f3511fb4c5bbb1c7f9fedd20b1c';
 const USER_AGENT = 'okhttp/4.9.2';
 const TOKEN_MARGIN_MS = 60_000;
+// `fetch` alone waits up to 5 minutes for a silent server: every request
+// gives up after this delay.
+export const REQUEST_TIMEOUT_MS = 15_000;
 
 // Brands whose realm carries no country.
 const COUNTRYLESS_BRANDS = new Set(['bulex', 'glow-worm', 'demirdokum']);
@@ -74,6 +77,11 @@ export class VaillantClient {
     this.token = null;
   }
 
+  /** Every HTTP exchange, with its deadline. */
+  call(url, init) {
+    return this.fetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  }
+
   // --- Authentication ---------------------------------------------------------
 
   async login() {
@@ -91,7 +99,7 @@ export class VaillantClient {
       code_challenge_method: 'S256',
     }).toString();
 
-    const page = await this.fetch(authorizeUrl, {
+    const page = await this.call(authorizeUrl, {
       redirect: 'manual',
       headers: { 'User-Agent': USER_AGENT },
     });
@@ -102,7 +110,7 @@ export class VaillantClient {
       if (!match) {
         throw new VaillantError('The myVAILLANT login page has an unexpected format');
       }
-      const answer = await this.fetch(unescapeHtml(match[1]), {
+      const answer = await this.call(unescapeHtml(match[1]), {
         method: 'POST',
         redirect: 'manual',
         headers: {
@@ -128,7 +136,7 @@ export class VaillantClient {
   }
 
   async requestToken(params) {
-    const response = await this.fetch(`${IDENTITY}/${this.realm}/protocol/openid-connect/token`, {
+    const response = await this.call(`${IDENTITY}/${this.realm}/protocol/openid-connect/token`, {
       method: 'POST',
       headers: {
         'User-Agent': USER_AGENT,
@@ -170,7 +178,7 @@ export class VaillantClient {
 
   async request(method, path, body) {
     const send = async () =>
-      this.fetch(`${API_BASE}${path}`, {
+      this.call(`${API_BASE}${path}`, {
         method,
         headers: {
           Authorization: `Bearer ${await this.accessToken()}`,
@@ -195,7 +203,14 @@ export class VaillantClient {
         },
       );
     }
-    return response.status === 204 ? null : response.json().catch(() => null);
+    if (response.status === 204) {
+      return null;
+    }
+    return response.json().catch((err) => {
+      // A body cut by the deadline is not an empty answer.
+      if (err?.name === 'TimeoutError') throw err;
+      return null;
+    });
   }
 
   /** The homes of the account: `[{ systemId, homeName }]`. */
