@@ -146,3 +146,29 @@ test('commands use the documented paths and bodies', async () => {
   assert.equal(JSON.parse(b.options.body).desiredRoomTemperatureSetpoint, 22);
   assert.equal(JSON.parse(c.options.body).setpoint, 50);
 });
+
+test('every request carries a deadline', async () => {
+  const fetch = scriptedFetch([...loginAnswers(), reply({ json: [] })]);
+  const client = new VaillantClient(account, { fetch });
+  await client.request('GET', '/homes');
+  assert.equal(fetch.calls.length, 4);
+  for (const call of fetch.calls) {
+    assert.ok(call.options.signal instanceof AbortSignal);
+  }
+});
+
+test('a body cut by the deadline is an error, not an empty answer', async () => {
+  const timeout = Object.assign(new Error('The operation was aborted due to timeout'), {
+    name: 'TimeoutError',
+  });
+  const cut = {
+    ...reply(),
+    json: async () => {
+      throw timeout;
+    },
+  };
+  const client = new VaillantClient(account, {
+    fetch: scriptedFetch([...loginAnswers(), cut]),
+  });
+  await assert.rejects(client.request('GET', '/homes'), { name: 'TimeoutError' });
+});
